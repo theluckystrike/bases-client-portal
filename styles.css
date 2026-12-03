@@ -1,0 +1,138 @@
+.bcp-root {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.bcp-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 8px;
+}
+
+.bcp-title {
+	margin: 0;
+}
+
+.bcp-subtitle {
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+}
+
+.bcp-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-bottom: 12px;
+}
+
+.bcp-banner {
+	padding: 8px 12px;
+	border-radius: var(--radius-s);
+	background: var(--background-secondary);
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+}
+
+.bcp-kpi-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+	gap: 8px;
+}
+
+.bcp-kpi-card {
+	padding: 10px 12px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-m);
+	background: var(--background-secondary);
+}
+
+.bcp-kpi-label {
+	font-size: var(--font-ui-smaller);
+	color: var(--text-muted);
+}
+
+.bcp-kpi-value {
+	font-size: var(--font-ui-medium);
+	font-weight: 600;
+	margin-top: 4px;
+}
+
+.bcp-deliverable-list {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.bcp-deliverable-card {
+	padding: 10px 12px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-m);
+}
+
+.bcp-card-top {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 8px;
+}
+
+.bcp-card-meta {
+	font-size: var(--font-ui-smaller);
+	color: var(--text-muted);
+	margin-top: 4px;
+}
+
+.bcp-badge {
+	padding: 2px 8px;
+	border-radius: 999px;
+	font-size: var(--font-ui-smaller);
+	font-weight: 600;
+}
+
+.bcp-badge-approved,
+.bcp-badge-delivered {
+	background: var(--color-green);
+	color: var(--text-on-accent);
+}
+
+.bcp-badge-awaiting-client {
+	background: var(--interactive-accent);
+	color: var(--text-on-accent);
+}
+
+.bcp-badge-changes-requested {
+	background: var(--color-orange);
+	color: var(--text-on-accent);
+}
+
+.bcp-badge-overdue {
+	background: var(--color-red);
+	color: var(--text-on-accent);
+}
+
+.bcp-badge-in-progress,
+.bcp-badge-draft {
+	background: var(--background-secondary-alt);
+	color: var(--text-normal);
+}
+
+.bcp-client-section {
+	margin-top: 8px;
+}
+
+.bcp-client-row {
+	display: flex;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 6px 0;
+	border-bottom: 1px solid var(--background-modifier-border);
+	font-size: var(--font-ui-small);
+}
+
+.bcp-empty {
+	padding: 16px;
+	color: var(--text-muted);
+	text-align: center;
+}

@@ -1,0 +1,11 @@
+{
+	"id": "bases-client-portal",
+	"name": "Bases Client Portal",
+	"version": "1.0.0",
+	"minAppVersion": "1.13.4",
+	"description": "Client deliverable and milestone tracker over Bases files with approval status badges, turnaround metrics, and Pro client-ready status report export.",
+	"author": "Michael Lip",
+	"authorUrl": "https://github.com/theluckystrike",
+	"fundingUrl": "https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565",
+	"isDesktopOnly": false
+}
