@@ -116,6 +116,35 @@ function asString(v: unknown): string {
 	return '';
 }
 
+function asEntityLabel(v: unknown): string {
+	const raw = asString(v);
+	if (!raw) return '';
+	const linkMatch = /^\[\[([^\]|]+)(?:\|([^\]]+))?\]\]$/.exec(raw);
+	if (linkMatch) {
+		const target = (linkMatch[2] ?? linkMatch[1] ?? '').trim();
+		const leaf = target.includes('/') ? target.slice(target.lastIndexOf('/') + 1) : target;
+		return leaf.trim();
+	}
+	return raw;
+}
+
+function tagMatches(noteTag: string, required: string): boolean {
+	return noteTag === required || noteTag.startsWith(`${required}/`);
+}
+
+function extractIsoDatePrefix(raw: string): string | null {
+	const m = /^(\d{4})-(\d{2})-(\d{2})(?:$|[T\s])/.exec(raw.trim());
+	if (!m) return null;
+	const y = Number(m[1]);
+	const mo = Number(m[2]);
+	const d = Number(m[3]);
+	const dt = new Date(Date.UTC(y, mo - 1, d));
+	if (dt.getUTCFullYear() !== y || dt.getUTCMonth() + 1 !== mo || dt.getUTCDate() !== d) {
+		return null;
+	}
+	return `${m[1]}-${m[2]}-${m[3]}`;
+}
+
 function asNumber(v: unknown): number | null {
 	if (typeof v === 'number' && Number.isFinite(v)) return v;
 	if (typeof v === 'string') {
@@ -154,11 +183,13 @@ export function normalizeApprovalStatus(raw: string): ApprovalStatus {
 }
 
 export function daysBetweenIso(startIso: string, endIso: string): number | null {
-	if (!/^\d{4}-\d{2}-\d{2}$/.test(startIso) || !/^\d{4}-\d{2}-\d{2}$/.test(endIso)) {
+	const startDate = extractIsoDatePrefix(startIso);
+	const endDate = extractIsoDatePrefix(endIso);
+	if (!startDate || !endDate) {
 		return null;
 	}
-	const start = Date.parse(`${startIso}T00:00:00Z`);
-	const end = Date.parse(`${endIso}T00:00:00Z`);
+	const start = Date.parse(`${startDate}T00:00:00Z`);
+	const end = Date.parse(`${endDate}T00:00:00Z`);
 	if (!Number.isFinite(start) || !Number.isFinite(end)) return null;
 	return Math.max(0, Math.round((end - start) / 86_400_000));
 }
@@ -169,8 +200,8 @@ export function classifyApprovalBadge(
 	referenceDate: string,
 ): { badge: ApprovalBadge; overdue: boolean } {
 	const closed = status === 'approved' || status === 'delivered';
-	const overdue =
-		!closed && /^\d{4}-\d{2}-\d{2}$/.test(dueDate) && dueDate < referenceDate;
+	const duePrefix = extractIsoDatePrefix(dueDate);
+	const overdue = !closed && duePrefix !== null && duePrefix < referenceDate;
 	if (status === 'delivered') return { badge: 'Delivered', overdue: false };
 	if (status === 'approved') return { badge: 'Approved', overdue: false };
 	if (overdue) return { badge: 'Overdue', overdue: true };
@@ -212,8 +243,8 @@ function isDeliverableNote(note: DeliverableSourceNote): boolean {
 	const type = asString(note.properties.type).toLowerCase();
 	if (type === 'deliverable' || type === 'client-deliverable' || type === 'milestone') return true;
 	const tags = (note.tags ?? []).map(normalizeTag);
-	if (tags.includes('deliverable') || tags.includes('client-portal')) return true;
-	return Boolean(asString(note.properties.client));
+	if (tags.some((t) => tagMatches(t, 'deliverable') || tagMatches(t, 'client-portal'))) return true;
+	return Boolean(asEntityLabel(note.properties.client));
 }
 
 function countChecklist(body?: string): { done: number; total: number } {
@@ -253,9 +284,9 @@ export function buildClientPortalReport(input: ClientPortalInput): ClientPortalR
 		}
 		if (tag) {
 			const tags = (note.tags ?? []).map(normalizeTag);
-			if (!tags.includes(tag)) return false;
+			if (!tags.some((t) => tagMatches(t, tag))) return false;
 		}
-		const noteClient = asString(note.properties.client) || 'General Client';
+		const noteClient = asEntityLabel(note.properties.client) || 'General Client';
 		if (clientFilter && noteClient.toLowerCase() !== clientFilter.toLowerCase()) return false;
 		if (statusFilter) {
 			const st = normalizeApprovalStatus(asString(note.properties.status));
@@ -272,7 +303,7 @@ export function buildClientPortalReport(input: ClientPortalInput): ClientPortalR
 	const scopedNotes: DeliverableSourceNote[] = [];
 	let truncated = false;
 	for (const note of matchedNotes) {
-		const clientName = asString(note.properties.client) || 'General Client';
+		const clientName = asEntityLabel(note.properties.client) || 'General Client';
 		if (!seenClients.has(clientName.toLowerCase()) && seenClients.size >= maxClients) {
 			truncated = true;
 			continue;
@@ -290,9 +321,9 @@ export function buildClientPortalReport(input: ClientPortalInput): ClientPortalR
 		: '';
 
 	const deliverables: DeliverableRecord[] = scopedNotes.map((note) => {
-		const client = asString(note.properties.client) || 'General Client';
-		const milestone = asString(note.properties.milestone) || 'Phase 1';
-		const owner = asString(note.properties.owner) || 'Unassigned';
+		const client = asEntityLabel(note.properties.client) || 'General Client';
+		const milestone = asEntityLabel(note.properties.milestone) || 'Phase 1';
+		const owner = asEntityLabel(note.properties.owner) || 'Unassigned';
 		const status = normalizeApprovalStatus(asString(note.properties.status));
 		const dueDate = asString(note.properties.due_date ?? note.properties.dueDate);
 		const submittedDate = asString(note.properties.submitted_date ?? note.properties.submittedDate);

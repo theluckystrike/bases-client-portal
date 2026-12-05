@@ -223,4 +223,35 @@ describe('buildClientPortalReport', () => {
 		expect(report.deliverableCount).toBe(0);
 		expect(report.averageTurnaroundDays).toBeNull();
 	});
+
+	it('resolves wikilink client/owner fields, nested tags, and ISO timestamps', () => {
+		const report = buildClientPortalReport({
+			notes: [
+				makeDeliverable(
+					'Q4 Audit',
+					{
+						client: '[[Clients/Northstar|Northstar]]',
+						owner: '[[Team/Maya]]',
+						milestone: '[[Milestones/Phase 2]]',
+						status: 'approved',
+						submitted_date: '2026-11-20T09:15:00Z',
+						approved_date: '2026-11-23T17:45:00Z',
+						sla_days: 5,
+					},
+					'',
+					'Clients/Northstar',
+					['deliverable/q4'],
+				),
+			],
+			scopeTag: 'deliverable',
+			clientFilter: 'Northstar',
+			referenceDate: '2026-12-03',
+		});
+		expect(report.deliverableCount).toBe(1);
+		expect(report.deliverables[0]?.client).toBe('Northstar');
+		expect(report.deliverables[0]?.owner).toBe('Maya');
+		expect(report.deliverables[0]?.milestone).toBe('Phase 2');
+		expect(report.deliverables[0]?.turnaroundDays).toBe(3);
+		expect(daysBetweenIso('2026-02-30', '2026-03-01')).toBeNull();
+	});
 });
